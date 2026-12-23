@@ -107,6 +107,26 @@ assert_equal "ANZAC Day", Date.civil(2015, 4, 27).holidays(:au_wa, :observed)[0]
 assert_equal "ANZAC Day", Date.civil(2026, 4, 27).holidays(:au_nsw, :observed)[0][:name]
 assert_equal "ANZAC Day", Date.civil(2027, 4, 26).holidays(:au_nsw, :observed)[0][:name]
 
+# ANZAC Day - SA has no Monday holiday from 2024 (Public Holidays Act 2023).
+# The Holidays Act 1910 gave the Monday when 25 April was a Sunday, up to and including 2023.
+assert_equal "ANZAC Day", Date.civil(2021, 4, 26).holidays(:au_sa, :observed)[0][:name]
+assert_equal [], Date.civil(2027, 4, 26).holidays(:au_sa, :observed)
+assert_equal [], Date.civil(2032, 4, 26).holidays(:au_sa, :observed)
+(2021..2032).each do |year|
+  assert_equal "ANZAC Day", Date.civil(year, 4, 25).holidays(:au_sa, :observed)[0][:name]
+end
+
+sa_monday_rule = Holidays::AU.holidays_by_month[4].find { |rule| rule[:observed] && rule[:regions].include?(:au_sa) }
+assert_equal true, Holidays::Finder::Rules::YearRange.call(2023, sa_monday_rule[:year_ranges])
+assert_equal false, Holidays::Finder::Rules::YearRange.call(2024, sa_monday_rule[:year_ranges])
+
+# ANZAC Day - QLD, NT and ACT keep the Monday when 25 April is a Sunday
+[:au_qld, :au_nt, :au_act].each do |region|
+  [2021, 2027, 2032].each do |year|
+    assert_equal "ANZAC Day", Date.civil(year, 4, 26).holidays(region, :observed)[0][:name]
+  end
+end
+
 # NT Picnic Day - first Monday of August (not a fixed date). Regression: DEV-30999
 assert_equal "Picnic Day", Date.civil(2025, 8, 4).holidays(:au_nt)[0][:name]
 assert_equal "Picnic Day", Date.civil(2026, 8, 3).holidays(:au_nt)[0][:name]

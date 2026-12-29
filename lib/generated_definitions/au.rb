@@ -24,6 +24,7 @@ module Holidays
             {:function => "easter_from_2025(year)", :function_arguments => [:year], :name => "Easter Sunday", :regions => [:au_nt, :au_qld, :au_sa, :au_wa]},
             {:function => "easter(year)", :function_arguments => [:year], :function_modifier => 1, :name => "Easter Monday", :regions => [:au]}],
       1 => [{:mday => 1, :observed => "to_monday_if_weekend(date)", :observed_arguments => [:date], :name => "New Year's Day", :regions => [:au]},
+            {:mday => 1, :function => "actual_day_if_weekend(year, month, day)", :function_arguments => [:year, :month, :day],  :year_ranges => [{:after => 2026}],:name => "New Year's Day", :regions => [:au_nsw, :au_vic, :au_qld, :au_act, :au_wa, :au_sa, :au_nt]},
             {:mday => 26, :observed => "to_monday_if_weekend(date)", :observed_arguments => [:date], :name => "Australia Day", :regions => [:au]}],
       2 => [{:wday => 1, :week => 2, :name => "Royal Hobart Regatta", :regions => [:au_tas_south]}],
       3 => [{:wday => 1, :week => 1, :name => "Labour Day", :regions => [:au_wa]},
@@ -61,13 +62,20 @@ module Holidays
             {:function => "xmas_to_weekday_if_weekend(year)", :function_arguments => [:year], :name => "Christmas Day", :regions => [:au_vic, :au_nt]},
             {:mday => 26, :observed => "to_tuesday_if_sunday_or_monday_if_saturday(date)", :observed_arguments => [:date], :name => "Boxing Day", :regions => [:au_nsw, :au_vic, :au_qld, :au_act, :au_wa]},
             {:function => "to_weekday_if_boxing_weekend_from_year_or_to_tuesday_if_monday(year)", :function_arguments => [:year], :name => "Boxing Day", :regions => [:au_sa]},
-            {:function => "to_weekday_if_boxing_weekend_from_year(year)", :function_arguments => [:year], :name => "Boxing Day", :regions => [:au_tas, :au_nt]}]
+            {:function => "to_weekday_if_boxing_weekend_from_year(year)", :function_arguments => [:year], :name => "Boxing Day", :regions => [:au_tas, :au_nt]},
+            {:mday => 25, :function => "actual_day_if_weekend(year, month, day)", :function_arguments => [:year, :month, :day],  :year_ranges => [{:after => 2026}],:name => "Christmas Day", :regions => [:au_nsw, :au_vic, :au_qld, :au_act, :au_wa, :au_sa, :au_nt, :au_tas]},
+            {:mday => 26, :function => "actual_day_if_weekend(year, month, day)", :function_arguments => [:year, :month, :day],  :year_ranges => [{:after => 2026}],:name => "Boxing Day", :regions => [:au_nsw, :au_vic, :au_qld, :au_act, :au_wa, :au_sa, :au_nt]}]
       }
     end
 
     def self.custom_methods
       {
-        "afl_grand_final(year)" => Proc.new { |year|
+        "actual_day_if_weekend(year, month, day)" => Proc.new { |year, month, day|
+date = Date.civil(year, month, day)
+date if date.saturday? || date.sunday?
+},
+
+"afl_grand_final(year)" => Proc.new { |year|
 if year == 2015
   Date.civil(2015, 10, 2)
 end

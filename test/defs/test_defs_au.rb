@@ -171,13 +171,47 @@ assert_equal "Christmas Day", Date.civil(2016, 12, 25).holidays(:au_sa)[0][:name
 assert_equal "Christmas Day", Date.civil(2016, 12, 26).holidays(:au_sa, :observed)[0][:name]
 assert_equal "Boxing Day", Date.civil(2016, 12, 27).holidays(:au_sa)[0][:name]
 
-# CHRISTMAS DAY - Victoria and NT don't observe 25th if weekend - xmas is on the 27th
+# CHRISTMAS DAY - Before 2026, Victoria and NT don't observe 25th if weekend - xmas is on the 27th
 assert_nil Date.civil(2016, 12, 25).holidays(:au_vic)[0]
 assert_nil Date.civil(2016, 12, 25).holidays(:au_nt)[0]
 assert_equal "Boxing Day", Date.civil(2016, 12, 26).holidays(:au_vic)[0][:name]
 assert_equal "Boxing Day", Date.civil(2016, 12, 26).holidays(:au_nt)[0][:name]
 assert_equal "Christmas Day", Date.civil(2016, 12, 27).holidays(:au_vic)[0][:name]
 assert_equal "Christmas Day", Date.civil(2016, 12, 27).holidays(:au_nt)[0][:name]
+
+# From 2026 the actual weekend day is a holiday as well as the weekday that replaces it
+both_days_regions = [:au_nsw, :au_vic, :au_qld, :au_act, :au_wa, :au_sa, :au_nt]
+observed_dates = lambda do |region, from, to|
+  Holidays.between(from, to, region, :observed).map { |holiday| holiday[:date] }
+end
+christmas_week = lambda { |region, year| observed_dates.call(region, Date.civil(year, 12, 25), Date.civil(year, 12, 31)).map(&:day) }
+new_year_week = lambda { |region, year| observed_dates.call(region, Date.civil(year, 1, 1), Date.civil(year, 1, 7)).map(&:day) }
+
+both_days_regions.each do |region|
+  assert_equal [25, 26, 28], christmas_week.call(region, 2026).sort, region
+  assert_equal [25, 26, 27, 28], christmas_week.call(region, 2027).sort, region
+  assert_equal [25, 26], christmas_week.call(region, 2028).sort, region
+  assert_equal [25, 26, 27], christmas_week.call(region, 2033).sort, region
+  assert_equal [1], new_year_week.call(region, 2027), region
+  assert_equal [1, 3], new_year_week.call(region, 2028).sort, region
+
+  # Dates before 2026 do not change
+  assert_equal [25, 28], christmas_week.call(region, 2020).sort, region
+  assert_equal [27, 28], christmas_week.call(region, 2021).sort, region
+  assert_equal [3], new_year_week.call(region, 2022), region
+end
+
+# TAS has both days for Christmas Day only. Boxing Day and New Year's Day move to the weekday
+assert_equal [25, 28], christmas_week.call(:au_tas, 2026).sort
+assert_equal [25, 27, 28], christmas_week.call(:au_tas, 2027).sort
+assert_equal [25, 26, 27], christmas_week.call(:au_tas, 2033).sort
+assert_equal [3], new_year_week.call(:au_tas, 2028)
+assert_equal [27, 28], christmas_week.call(:au_tas, 2021).sort
+
+# Australia Day moves to the Monday, with no holiday on the weekend
+both_days_regions.each do |region|
+  assert_equal [Date.civil(2030, 1, 28)], observed_dates.call(region, Date.civil(2030, 1, 25), Date.civil(2030, 1, 31)), region
+end
 
   end
 end

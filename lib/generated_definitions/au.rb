@@ -62,7 +62,7 @@ module Holidays
             {:mday => 26, :observed => "to_tuesday_if_sunday_or_monday_if_saturday(date)", :observed_arguments => [:date], :name => "Boxing Day", :regions => [:au_nsw, :au_vic, :au_qld, :au_act, :au_wa]},
             {:function => "to_weekday_if_boxing_weekend_from_year_or_to_tuesday_if_monday(year)", :function_arguments => [:year], :name => "Boxing Day", :regions => [:au_sa]},
             {:function => "to_weekday_if_boxing_weekend_from_year(year)", :function_arguments => [:year], :name => "Boxing Day", :regions => [:au_tas, :au_nt]},
-            {:mday => 25, :function => "actual_day_if_weekend(year, month, day)", :function_arguments => [:year, :month, :day],  :year_ranges => [{:after => 2026}],:name => "Christmas Day", :regions => [:au_nsw, :au_vic, :au_qld, :au_act, :au_wa, :au_sa, :au_nt]},
+            {:mday => 25, :function => "actual_day_if_weekend(year, month, day)", :function_arguments => [:year, :month, :day],  :year_ranges => [{:after => 2026}],:name => "Christmas Day", :regions => [:au_nsw, :au_vic, :au_qld, :au_act, :au_wa, :au_sa, :au_nt, :au_tas]},
             {:mday => 26, :function => "actual_day_if_weekend(year, month, day)", :function_arguments => [:year, :month, :day],  :year_ranges => [{:after => 2026}],:name => "Boxing Day", :regions => [:au_nsw, :au_vic, :au_qld, :au_act, :au_wa, :au_sa, :au_nt]}]
       }
     end

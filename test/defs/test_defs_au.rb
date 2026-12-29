@@ -181,9 +181,12 @@ both_days_regions.each do |region|
   assert_equal [3], new_year_week.call(region, 2022), region
 end
 
-# TAS is unchanged
+# TAS has both days for Christmas Day only. Boxing Day and New Year's Day move to the weekday
 assert_equal [25, 28], christmas_week.call(:au_tas, 2026).sort
-assert_equal [27, 28], christmas_week.call(:au_tas, 2027).sort
+assert_equal [25, 27, 28], christmas_week.call(:au_tas, 2027).sort
+assert_equal [25, 26, 27], christmas_week.call(:au_tas, 2033).sort
+assert_equal [3], new_year_week.call(:au_tas, 2028)
+assert_equal [27, 28], christmas_week.call(:au_tas, 2021).sort
 
 # Australia Day moves to the Monday, with no holiday on the weekend
 both_days_regions.each do |region|

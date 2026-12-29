@@ -151,7 +151,7 @@ assert_equal "Christmas Day", Date.civil(2016, 12, 25).holidays(:au_sa)[0][:name
 assert_equal "Christmas Day", Date.civil(2016, 12, 26).holidays(:au_sa, :observed)[0][:name]
 assert_equal "Boxing Day", Date.civil(2016, 12, 27).holidays(:au_sa)[0][:name]
 
-# CHRISTMAS DAY - Victoria and NT don't observe 25th if weekend - xmas is on the 27th
+# CHRISTMAS DAY - Before 2026, Victoria and NT don't observe 25th if weekend - xmas is on the 27th
 assert_nil Date.civil(2016, 12, 25).holidays(:au_vic)[0]
 assert_nil Date.civil(2016, 12, 25).holidays(:au_nt)[0]
 assert_equal "Boxing Day", Date.civil(2016, 12, 26).holidays(:au_vic)[0][:name]

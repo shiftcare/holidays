@@ -31,6 +31,12 @@ months:
     regions: [au]
     mday: 1
     observed: to_monday_if_weekend(date)
+  - name: New Year's Day
+    regions: [au_nsw, au_vic, au_qld, au_act, au_wa, au_sa, au_nt]
+    mday: 1
+    function: actual_day_if_weekend(year, month, day)
+    year_ranges:
+      - after: 2026
   - name: Australia Day
     regions: [au]
     mday: 26
@@ -185,8 +191,27 @@ months:
   - name: Boxing Day
     regions: [au_tas, au_nt]
     function: to_weekday_if_boxing_weekend_from_year(year)
+  # These states have a holiday on the weekend day and on the weekday that replaces it.
+  # From 2026 only: apps that read past holidays live must not see old dates change.
+  - name: Christmas Day
+    regions: [au_nsw, au_vic, au_qld, au_act, au_wa, au_sa, au_nt]
+    mday: 25
+    function: actual_day_if_weekend(year, month, day)
+    year_ranges:
+      - after: 2026
+  - name: Boxing Day
+    regions: [au_nsw, au_vic, au_qld, au_act, au_wa, au_sa, au_nt]
+    mday: 26
+    function: actual_day_if_weekend(year, month, day)
+    year_ranges:
+      - after: 2026
 
 methods:
+  actual_day_if_weekend:
+    arguments: year, month, day
+    source: |
+      date = Date.civil(year, month, day)
+      date if date.saturday? || date.sunday?
   afl_grand_final:
     arguments: year
     source: |
